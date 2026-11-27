@@ -40,7 +40,7 @@ The extension needs the daemon because a browser can't start programs on your co
 ### 2. Get the project and start the daemon
 
 ```bash
-git clone <repo-url> fork-stand-tool
+git clone https://github.com/jake4take/ForkStand.git fork-stand-tool
 ```
 
 ```bash
