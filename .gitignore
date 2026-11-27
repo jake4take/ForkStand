@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+
+# Local user data — never committed
+# fork RPC URLs (may contain API keys), my address, nonces, saved tokens
+daemon/config.json
+# Scripts tab: sections, scripts, constants
+scripts.json

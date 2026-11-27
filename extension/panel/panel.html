@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fork Stand</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header>
+    <h1>Fork Stand</h1>
+    <div class="header-right">
+      <span id="daemon-status" class="pill">daemon…</span>
+      <button id="palette-toggle" class="icon-btn palette-btn" title="Palette"></button>
+      <button id="theme-toggle" class="icon-btn theme-btn" title="Theme"></button>
+      <button id="open-tab" class="icon-btn" title="Open in tab">⤢</button>
+    </div>
+  </header>
+
+  <div class="layout">
+  <div class="col-main">
+
+  <nav class="pager-tabs" role="tablist">
+    <button class="pager-tab" data-page="0" role="tab">Forks</button>
+    <button class="pager-tab" data-page="1" role="tab">Commands</button>
+    <button class="pager-tab" data-page="2" role="tab">Scripts</button>
+    <span class="pager-indicator"></span>
+  </nav>
+  <div id="pager" class="pager">
+  <div class="page" data-title="Forks">
+
+  <section class="block">
+    <details id="block-fork" open>
+    <summary><h2>Forks <span id="forks-summary" class="muted"></span></h2></summary>
+    <!-- без daemon список форков пуст — подсказка стоит на его месте -->
+    <div id="daemon-offline" class="offline" hidden>
+      <div><b>Daemon is not running.</b> Start it in a terminal:</div>
+      <div class="offline-cmd">
+        <code id="start-cmd" class="term"></code>
+        <button id="start-cmd-copy" class="primary">Copy</button>
+      </div>
+    </div>
+    <div id="fork-list"></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <div class="block-actions">
+      <label class="toggle" title="Interception on/off">
+        <input id="enabled" type="checkbox" />
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </div>
+    <details id="block-intercept" open>
+    <summary><h2>Mocked stands</h2></summary>
+    <p id="enabled-warning" class="warning" hidden>Interception is off — the stand uses real RPCs.</p>
+
+    <h3>Sites</h3>
+    <ul id="sites" class="list"></ul>
+    <div class="row">
+      <input id="site-input" class="grow" type="text" placeholder="*.testnet.fi" spellcheck="false" />
+      <button id="site-add">+</button>
+    </div>
+    <button id="site-add-current" class="link">+ add current site</button>
+
+    <p class="muted small">Which URLs to intercept is set per fork (expand a network row under “Forks”). A request goes to the fork whose list matches its URL.</p>
+    <p class="muted small">Reload the stand tab after changing the lists.</p>
+    </details>
+  </section>
+  </div>
+
+  <div class="page" data-title="Commands">
+  <section class="block">
+    <div id="block-commands">
+    <h2 class="static-title">Commands</h2>
+    <label>Network
+      <span class="net-select"><span id="active-network-icon"></span><select id="active-network"></select></span>
+    </label>
+    <p id="network-warning" class="warning net-warning" hidden></p>
+    <div id="my-address-block">
+      <label for="my-address">My address <span class="muted">(used for empty address fields; its nonce never goes back on restart/revert)</span></label>
+      <div class="row my-address-row">
+        <input id="my-address" class="grow" type="text" placeholder="0x…" spellcheck="false" />
+        <button id="my-balances" class="primary">My balances</button>
+      </div>
+    </div>
+    <hr class="divider" />
+    <div class="group-title">Snapshots</div>
+    <div class="snapshots">
+      <div class="row">
+        <input id="snapshot-label" class="grow" type="text" placeholder="label (optional)" spellcheck="false" />
+        <button id="snapshot-create" class="primary">Take snapshot</button>
+      </div>
+      <label class="switch auto-snap"><input id="auto-snapshots" type="checkbox" /> <span>Auto snapshots: before and after each command</span></label>
+      <div class="snap-history">
+        <button id="snapshots-toggle" class="list-toggle" type="button"><span class="fork-chevron">▸</span> Snapshot history <span id="snapshot-count" class="muted"></span></button>
+        <div id="snapshot-list"></div>
+      </div>
+    </div>
+    <div id="commands"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-title="Scripts">
+  <section class="block">
+    <div id="block-scripts">
+    <h2 class="static-title">Scripts <span id="scripts-save-state" class="muted small save-state"></span></h2>
+    <label>Network
+      <span class="net-select"><span id="scripts-network-icon"></span><select id="scripts-network"></select></span>
+    </label>
+    <p id="scripts-network-warning" class="warning net-warning" hidden></p>
+    <div id="scripts-vars" class="env-card">
+      <button id="scripts-vars-toggle" class="env-head" type="button" aria-expanded="true">
+        <span class="env-title">Built-in variables</span>
+        <span id="scripts-vars-net" class="env-net"></span>
+        <span class="env-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="env-body">
+        <div id="scripts-vars-list" class="env-list"></div>
+        <p class="env-note"># set automatically for the selected network · constants with these names are ignored<br /># cast reads $ETH_RPC_URL — --rpc-url is optional</p>
+      </div>
+    </div>
+    <label class="switch scripts-snap"><input id="scripts-auto-snapshot" type="checkbox" /> <span>Auto snapshots: before and after each run</span></label>
+    <hr class="divider scripts-divider" />
+    <div id="scripts-root"></div>
+    <button id="section-add" class="primary section-add" type="button">+ New section</button>
+    </div>
+  </section>
+  </div>
+  </div>
+  <div class="pager-dots"><button data-page="0" aria-label="Forks"></button><button data-page="1" aria-label="Commands"></button><button data-page="2" aria-label="Scripts"></button></div>
+  </div>
+
+  <div class="col-logs">
+  <section class="block">
+    <details id="log-details">
+      <summary><h2>Intercepted requests <span id="log-count" class="muted"></span></h2></summary>
+      <div class="row log-toolbar">
+        <input id="log-filter" class="grow" type="text" placeholder="filter: method, URL, address…" spellcheck="false" />
+        <label class="switch"><input id="log-errors" type="checkbox" /> <span>errors only</span></label>
+        <button id="log-clear" class="link">clear</button>
+      </div>
+      <div id="log" class="logs reqlog"></div>
+    </details>
+  </section>
+
+  <section class="block">
+    <details id="fork-logs-details">
+      <summary><h2>Anvil logs</h2></summary>
+      <div class="row log-toolbar">
+        <span class="net-select logs-net-select"><span id="logs-network-icon"></span><select id="logs-network" aria-label="Anvil logs network"></select></span>
+        <label class="switch"><input id="fork-logs-hide-reverts" type="checkbox" /> <span>hide eth_call reverts</span></label>
+        <label class="switch"><input id="fork-logs-only-mine" type="checkbox" /> <span>only my actions</span></label>
+      </div>
+      <pre id="fork-logs" class="logs forklog"></pre>
+    </details>
+  </section>
+  </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button">Cancel</button>
+        <button id="modal-ok" type="button" class="danger-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="panel.js" type="module"></script>
+</body>
+</html>

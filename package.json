@@ -1,0 +1,17 @@
+{
+  "name": "fork-stand-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Перехват RPC задеплоенного стенда и перенаправление на локальный anvil-форк",
+  "scripts": {
+    "start": "node daemon/index.js",
+    "dev": "node --watch-path=daemon/server.js --watch-path=daemon/fork.js daemon/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "viem": "^2.57.3"
+  }
+}
