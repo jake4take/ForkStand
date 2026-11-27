@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 // ANSI Shadow font, 6 rows per letter
-const FONT = {
+export const FONT = {
   F: ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '██║     ', '╚═╝     '],
   O: [' ██████╗ ', '██╔═══██╗', '██║   ██║', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
   R: ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔══██╗', '██║  ██║', '╚═╝  ╚═╝'],
@@ -14,7 +14,7 @@ const FONT = {
   D: ['██████╗ ', '██╔══██╗', '██║  ██║', '██║  ██║', '██████╔╝', '╚═════╝ '],
 };
 // same colors as --sun-1…--sun-7 in the panel, purple → yellow
-const SUNSET = ['#5c53a5', '#a059a0', '#ce6693', '#eb7f86', '#f8a07e', '#fac484', '#f3e79b'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+export const SUNSET = ['#5c53a5', '#a059a0', '#ce6693', '#eb7f86', '#f8a07e', '#fac484', '#f3e79b'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 
 function gradientAt(t) {
   const x = t * (SUNSET.length - 1);

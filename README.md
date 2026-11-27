@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.svg" alt="ForkStand: anvil forks for deployed stands" width="816"></p>
+
 # Fork Stand
 
 A tool for testing deployed stands (e.g. the Lido widget) against a local **anvil fork** instead of the real network.
