@@ -464,7 +464,17 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-$('open-tab').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('panel/panel.html?tab=1') });
+// «Открыть во вкладке»: уже открытую вкладку панели выводим вперёд, а боковую панель закрываем
+$('open-tab').onclick = async () => {
+  const url = chrome.runtime.getURL('panel/panel.html?tab=1');
+  // query({ url }) не принимает схему chrome-extension:// — фильтруем сами
+  const existing = (await chrome.tabs.query({})).find((t) => t.url === url);
+  if (existing) {
+    await chrome.tabs.update(existing.id, { active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else await chrome.tabs.create({ url });
+  window.close(); // в side panel закрывает саму панель
+};
 if (new URLSearchParams(location.search).has('tab')) $('open-tab').hidden = true;
 $('fork-logs-details').addEventListener('toggle', refreshStatus);
 $('fork-logs-hide-reverts').addEventListener('change', () => {

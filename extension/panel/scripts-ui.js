@@ -73,9 +73,11 @@ export function initScripts(d) {
   let loaded = false;
   const openCards = new Set(JSON.parse(localStorage.getItem('openScripts') ?? '[]'));
   const closedSections = new Set(JSON.parse(localStorage.getItem('closedSections') ?? '[]'));
+  const collapsedSteps = new Set(JSON.parse(localStorage.getItem('collapsedSteps') ?? '[]'));
   const persistUi = () => {
     localStorage.setItem('openScripts', JSON.stringify([...openCards]));
     localStorage.setItem('closedSections', JSON.stringify([...closedSections]));
+    localStorage.setItem('collapsedSteps', JSON.stringify([...collapsedSteps]));
   };
 
   // ---------- сохранение (только по кнопкам Save / при добавлении и удалении) ----------
@@ -464,9 +466,20 @@ export function initScripts(d) {
     const draw = () => {
       list.replaceChildren(
         ...script.steps.map((step, i) => {
-          const wrap = el('div', 'step');
+          const wrap = el('div', `step${collapsedSteps.has(step.id) ? ' collapsed' : ''}`);
           const head = el('div', 'row step-head');
+          const chevron = el('span', 'fork-chevron step-chevron', '▸');
           const num = el('span', 'step-num', `${i + 1}`);
+          // сворачивание шага: клик по шапке (кроме кнопок и поля имени), состояние — локально в браузере
+          head.title = 'Collapse / expand';
+          head.onclick = (e) => {
+            if (e.target.closest('button, input')) return;
+            const collapsed = wrap.classList.toggle('collapsed');
+            if (collapsed) collapsedSteps.add(step.id);
+            else collapsedSteps.delete(step.id);
+            persistUi();
+            if (!collapsed) wrap._onExpand?.();
+          };
           const runBtn = iconButton('▶', editing ? 'Run this step (unsaved version)' : 'Run this step only', 'primary script-run step-run');
           runBtn.onclick = () => {
             const card = list.closest('.script-card');
@@ -475,7 +488,8 @@ export function initScripts(d) {
 
           if (!editing) {
             const title = el('span', `grow step-title${step.name ? '' : ' muted'}`, step.name || `Step ${i + 1}`);
-            head.append(num, title, runBtn);
+            const lines = step.body.trim() ? step.body.trim().split('\n').length : 0;
+            head.append(chevron, num, title, el('span', 'step-lines muted', lines === 1 ? '1 line' : `${lines} lines`), runBtn);
             const view = el('pre', 'mono code-view');
             if (step.body.trim()) view.innerHTML = highlightBash(step.body.replace(/\n+$/, ''), known()).replace(/\n$/, '');
             else view.append(el('span', 'muted', 'empty step'));
@@ -485,7 +499,7 @@ export function initScripts(d) {
 
           const name = Object.assign(el('input', 'grow'), { value: step.name, placeholder: `Step ${i + 1} name`, spellcheck: false });
           const del = iconButton('✕', 'Delete step', 'snap-del');
-          head.append(num, name, runBtn, del);
+          head.append(chevron, num, name, runBtn, del);
           const code = Object.assign(el('textarea', 'mono step-body'), {
             value: step.body,
             placeholder: 'cast call $QUEUE "syncRedeemParams()(uint256,uint32,uint256,uint256,uint256)"',
@@ -509,6 +523,11 @@ export function initScripts(d) {
             grow();
             paint();
           });
+          // у свёрнутого шага textarea скрыт и высоту не посчитать — пересчитываем при разворачивании
+          wrap._onExpand = () => {
+            grow();
+            paint();
+          };
           code.addEventListener('scroll', () => {
             hl.scrollTop = code.scrollTop;
             hl.scrollLeft = code.scrollLeft;

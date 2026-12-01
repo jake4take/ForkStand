@@ -949,3 +949,13 @@ button.t-close.t-close:hover:not(:disabled) {
 .inner-hint { margin-left: auto; font-size: 11px; }
 .inner-body { padding: 4px 8px 8px; }
 .inner-body .list { margin-top: 0; }
+
+/* сворачиваемые шаги */
+.step-head { cursor: pointer; user-select: none; }
+.step-head input { cursor: text; user-select: text; }
+.step-head:hover .step-chevron { color: var(--hover-accent); }
+.step-chevron { flex: none; }
+.step:not(.collapsed) > .step-head .step-chevron { transform: rotate(90deg); }
+.step.collapsed > .code-view, .step.collapsed > .code-editor { display: none; }
+.step-lines { display: none; flex: none; font-size: 11px; }
+.step.collapsed .step-lines { display: inline; }
