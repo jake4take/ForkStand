@@ -698,7 +698,9 @@ async function updateList(key, fn) {
 }
 
 function addTo(key, inputId) {
-  const value = $(inputId).value.trim();
+  let value = $(inputId).value.trim();
+  // сайт хранится как хост (с портом, если указан): «http://localhost:3000/path» → «localhost:3000»
+  if (key === 'sites') value = value.replace(/^[a-z*]+:\/\//i, '').replace(/\/.*$/, '');
   if (!requireValue($(inputId))) return;
   updateList(key, (l) => (l.includes(value) ? l : [...l, value]));
   $(inputId).value = '';

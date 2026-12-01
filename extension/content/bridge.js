@@ -5,10 +5,16 @@
 
   // Для iframe смотрим на хост верхней страницы (стенд может встраивать виджет во фрейм)
   const origins = location.ancestorOrigins;
-  let topHost = location.hostname;
+  let top = { hostname: location.hostname, host: location.host };
   try {
-    if (origins && origins.length) topHost = new URL(origins[origins.length - 1]).hostname;
+    if (origins && origins.length) top = new URL(origins[origins.length - 1]);
   } catch {}
+  // Сайт из списка: «localhost», «localhost:3000», «http://localhost:3000/…» — схема и путь отбрасываются,
+  // без порта совпадает любой порт, с портом — только он
+  const siteMatches = (entry) => {
+    const site = String(entry).trim().replace(/^[a-z*]+:\/\//i, '').replace(/\/.*$/, '');
+    return !!site && (glob(site, top.hostname) || glob(site, top.host));
+  };
 
   let lastConfig = null;
 
@@ -18,7 +24,7 @@
       const running = s.runningNetworks ?? [];
       // перехватываем только URL запущенных форков; в какой именно форк — решает background по тем же спискам
       const patterns = [...new Set(running.flatMap((net) => s.patternsByNetwork?.[net] ?? []))];
-      const active = !!s.enabled && running.length > 0 && (s.sites ?? []).some((g) => glob(g, topHost));
+      const active = !!s.enabled && running.length > 0 && (s.sites ?? []).some(siteMatches);
       lastConfig = { active, patterns };
       window.postMessage({ [TAG]: 'toMain', type: 'config', config: lastConfig }, '*');
     } catch {
